@@ -65,17 +65,18 @@ I then try values in the allowed range from 1 to 40. When I enter `22`, the tran
 
 
 ## The archive input and stack overflow
+<img width="494" height="350" alt="image" src="https://github.com/user-attachments/assets/65f51478-756d-4902-998e-a7ff7ce5985e" />
 
 I inspect the decompiled `archive` function and its assembly. Before the call to `fread`, the address in `rax` is set to `[rbp-0x50]`, which places the input buffer 0x50 bytes below the saved RBP. The `rdx` argument is `0x68`, so the read can accept 104 bytes.
 
-<img width="494" height="350" alt="image" src="https://github.com/user-attachments/assets/65f51478-756d-4902-998e-a7ff7ce5985e" />
+<img width="1181" height="344" alt="image" src="https://github.com/user-attachments/assets/d2aa76ac-87f0-4868-92c3-dd4f091d1acf" />
 
 
 The offset from the start of the buffer to the saved RIP is `0x50 + 8`, or 88 bytes. The read accepts 104 bytes, enough for the 88-byte offset, an 8-byte `ret` gadget, and the 8-byte address of `win`.
 
 On 64-bit Linux, the stack must follow the System V AMD64 alignment rule before a function calls library routines such as `system()` or `printf()`. Returning directly to `win` misaligns RSP by eight bytes and can cause a fault inside `system`. I place a standalone `ret` gadget before `win`. It consumes one more stack qword and restores the required alignment.
 
-<img width="1181" height="344" alt="image" src="https://github.com/user-attachments/assets/d2aa76ac-87f0-4868-92c3-dd4f091d1acf" />
+
 
 
 ## Exploit script
