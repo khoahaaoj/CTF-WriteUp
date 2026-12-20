@@ -191,6 +191,7 @@ Ngoài ra, `journal add` cấp phát 0x80 byte nhưng gọi memset dài 0x88 byt
 Để xử lý các lỗi cốt lõi, mọi lệnh tạo entry cần kiểm tra giới hạn trước khi ghi vào bảng; khi giải phóng buffer cần xóa con trỏ; và lệnh đọc/sửa cần yêu cầu entry active cùng kiểm tra bounds nhất quán.
 
 ## Flag
+<img width="785" height="211" alt="image" src="https://github.com/user-attachments/assets/b4d8c794-090a-484f-a366-7104737f6af6" />
 
 Sau khi show chuyển sang shell, script dò các vị trí flag thường gặp và in kết quả. Lần khai thác remote đã nhận được:
 
