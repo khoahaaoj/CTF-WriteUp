@@ -1,10 +1,20 @@
 # Chronicle — Từ UAF đến SROP
 
-**BackdoorCTF 2026 · Pwn · Linux x86-64 · ELF PIE · Heap reuse · SROP**
+#BackdoorCTF2026 #Pwn #Linux-x86_64 #ELF-PIE #Heap-Reuse #SROP
 
-Console của Chronicle cho phép tạo draft, journal và display. Ba chức năng này tưởng như tách biệt, nhưng chúng cùng chạm vào một bảng entry và một số vùng nhớ dùng chung. Đọc một draft đã đóng giúp leak địa chỉ PIE; lệnh `journal add` bỏ sót giới hạn bảng, cho phép tạo một entry giả đè lên con trỏ journal. Từ đó có thể đổi đích ghi của apply, nạp payload vào state của display và dùng callback để chạy chuỗi SROP.
+## Challenge
 
-[Quick start](#quick-start) · [ELF analysis](#elf-analysis) · [UAF leak](#uaf-leak) · [Draft-table overflow](#draft-table-overflow) · [Redirecting apply](#redirecting-apply) · [Callback and SROP](#callback-and-srop) · [Exploit script](#exploit-script) · [Root cause](#root-cause) · [Flag](#flag)
+Bài đưa một console quản lý draft, journal và display. Mục tiêu là khai thác dịch vụ để lấy flag. File đề là `public.zip`; bên trong gồm:
+
+- `challenge` — ELF Linux x86-64, PIE.
+- `run.sh` — khởi chạy binary local.
+- `lib/libscudo.so`, `lib/libc.so.6`, `lib/libm.so.6` và `lib/ld-linux-x86-64.so.2` — runtime local đi kèm.
+
+Dịch vụ remote chạy tại `136.71.32.116:6025`. Thư mục repo có thêm `solve.py`; binary và runtime vẫn nằm trong gói đề gốc.
+
+Chuỗi khai thác kết hợp ba lỗi: đọc lại draft đã free để leak PIE, tạo journal alias bằng lỗi ghi vượt bảng draft, rồi chuyển callback sang payload SROP để gọi shell.
+
+[Challenge](#challenge) · [Quick start](#quick-start) · [ELF analysis](#elf-analysis) · [UAF leak](#uaf-leak) · [Draft-table overflow](#draft-table-overflow) · [Redirecting apply](#redirecting-apply) · [Callback and SROP](#callback-and-srop) · [Exploit script](#exploit-script) · [Root cause](#root-cause) · [Flag](#flag)
 
 ## Quick start
 
@@ -14,7 +24,7 @@ Exploit hoàn chỉnh ở [solve.py](./solve.py). Script dùng pwntools, tự l�
 # Kết nối tới dịch vụ mặc định
 python3 solve.py
 
-# Chạy với binary và runtime local đi kèm
+# Sau khi giải nén public.zip vào cùng thư mục
 python3 solve.py --local
 
 # Giữ shell sau khi exploit thành công
@@ -22,7 +32,7 @@ python3 solve.py --interactive
 python3 solve.py --local --interactive
 ```
 
-Có thể chỉ định máy chủ và cổng bằng **--host** và **--port**. Khi chạy local, Bản challenge gốc cung cấp run.sh cùng Scudo, loader và libc để chạy local.
+Có thể chỉ định máy chủ và cổng bằng **--host** và **--port**. Chế độ `--local` cần giải nén `public.zip` vào cùng thư mục với `solve.py` để có `run.sh`, binary và runtime.
 
 ## ELF analysis
 

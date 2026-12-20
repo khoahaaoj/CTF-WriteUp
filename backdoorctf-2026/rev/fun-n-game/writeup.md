@@ -1,6 +1,14 @@
 # fun-n-game — Vì sao quân 00 ghi được 5 điểm?
 
-**BackdoorCTF 2026 · Reverse Engineering · Linux AArch64 · ptrace · Bytecode VM · Depth-First Search**
+#BackdoorCTF2026 #Rev #AArch64 #ptrace #Bytecode-VM #Domino
+
+## Challenge
+
+Đề cung cấp một binary AArch64 tên `challenge`. Chương trình cho tối đa 10 lượt để đoán mã Mastermind gồm bốn chữ số từ 0 đến 6, sau đó yêu cầu chơi hết ba bộ domino, mỗi bộ sáu quân. Mục tiêu là chọn đúng nước đi và lời gọi điểm để vượt kiểm tra cuối cùng và lấy flag.
+
+**File đề gốc:** `challenge` — ELF AArch64 tĩnh, đã strip.
+
+**File lời giải trong repo:** `solve.py` tìm chuỗi nước đi; `input.txt` chứa input hoàn chỉnh. Đây là file bổ sung cho writeup, không nằm trong gói đề gốc.
 
 Ở ván domino thứ hai, mình vừa gọi `5` sau khi đặt quân `40`. Quân tiếp theo là `00`. Nó không thêm một chấm nào lên bàn. Cả hai đầu bàn vẫn giữ nguyên, nhưng mình phải gọi `5` **thêm một lần nữa**.
 
@@ -8,11 +16,11 @@ Trước đó, mình từng chơi hết cả 18 quân mà vẫn nhận được 
 
 Mã Mastermind quyết định ba bộ domino được chia. Muốn tìm thứ tự đặt quân, mình phải ghép luật chơi từ hai nơi. **Stage** chạy một bytecode VM để kiểm tra cách nối quân. **Wrapper** giữ danh sách quân, chấm điểm và quyết định kết quả cuối cùng.
 
-[Quick start](#quick-start) · [ELF analysis](#elf-analysis) · [Mastermind](#mastermind) · [Domino shuffle](#domino-shuffle) · [Bytecode VM](#bytecode-vm) · [Scoring](#scoring) · [DFS](#depth-first-search) · [Winning moves](#winning-moves) · [QEMU and GDB](#qemu-and-gdb) · [Flag](#flag)
+[Challenge](#challenge) · [Quick start](#quick-start) · [ELF analysis](#elf-analysis) · [Mastermind](#mastermind) · [Domino shuffle](#domino-shuffle) · [Bytecode VM](#bytecode-vm) · [Scoring](#scoring) · [DFS](#depth-first-search) · [Winning moves](#winning-moves) · [QEMU and GDB](#qemu-and-gdb) · [Flag](#flag)
 
 ## Quick start
 
-[solve.py](./solve.py) tìm nước đi từ ba bộ quân đã khôi phục và chỉ dùng các module có sẵn trong Python 3. Chạy solver trong thư mục chứa `challenge` để tạo input.
+[solve.py](./solve.py) tìm nước đi từ ba bộ quân đã khôi phục và chỉ dùng các module có sẵn trong Python 3. Binary `challenge` thuộc gói đề gốc và không được chép vào repo này; đặt nó cạnh `solve.py` để chạy input trên chương trình thật.
 
 ```bash
 python3 solve.py > moves.txt

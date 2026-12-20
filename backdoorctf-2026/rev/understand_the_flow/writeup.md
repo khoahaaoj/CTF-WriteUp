@@ -1,6 +1,14 @@
 # understand_the_flow — 25 lệnh VM, 139 nét vẽ và một bức tranh trong RAM
 
-**BackdoorCTF 2026 · Reverse Engineering · UEFI x86-64 · Custom bytecode VM · QEMU · GDB**
+#BackdoorCTF2026 #Rev #UEFI #x86_64 #Bytecode-VM #QEMU
+
+## Challenge
+
+Đề gồm archive `dist.zip` với file `dist/BOOTX64.EFI` và `dist/README`. README yêu cầu đi theo các nét trên canvas: hàng từ trái sang phải, cột từ dưới lên, rồi xoắn ốc theo chiều kim đồng hồ. Chạy từng chuyển động sẽ hiện artwork chứa flag dạng `FLAG{...}`.
+
+**File đề gốc:** `dist/BOOTX64.EFI` — ứng dụng UEFI x86-64; `dist/README` — hướng dẫn đường đi.
+
+**File lời giải trong repo:** `solve.py` giải mã và dựng canvas; `input.txt` lưu chương trình VM; `canvas.txt` lưu canvas kết quả. Các file này được tạo để tái hiện lời giải, không thuộc gói đề ban đầu.
 
 Mình thử nhập `123` ở prompt của `BOOTX64.EFI`. Chương trình trả lời đúng một câu.
 
@@ -12,7 +20,7 @@ the art is on the canvas
 
 Câu trả lời nằm trong một buffer dài 1.456 byte. Để đọc được nó, mình phải hiểu cách chương trình biến input thành các nét vẽ, rồi tìm ra **thời điểm** từng nét làm thay đổi canvas. Sai thời điểm, dù đi đúng từng ô theo README, hình vẫn chỉ là nhiễu.
 
-[Quick start](#quick-start) · [PE layout](#pe-layout) · [Control flow](#control-flow) · [Bytecode VM](#bytecode-vm) · [Canvas](#canvas) · [Traversal](#traversal) · [Assembler](#assembler) · [Verification](#verification) · [Flag](#flag)
+[Challenge](#challenge) · [Quick start](#quick-start) · [PE layout](#pe-layout) · [Control flow](#control-flow) · [Bytecode VM](#bytecode-vm) · [Canvas](#canvas) · [Traversal](#traversal) · [Assembler](#assembler) · [Verification](#verification) · [Flag](#flag)
 
 ## Quick start
 

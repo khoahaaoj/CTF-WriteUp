@@ -1,12 +1,22 @@
 # Waypoint — Bẻ hướng cache để gọi setcontext
 
-**BackdoorCTF 2026 · Pwn · Linux x86-64 · PIE · Scudo · Memory disclosure · setcontext**
+#BackdoorCTF2026 #Pwn #Linux-x86_64 #PIE #Scudo #setcontext
 
-Lệnh `wake` có vẻ chỉ đưa relay về waypoint đã đánh dấu. Thực tế, nó lấy một con trỏ trong vùng BSS rồi đưa thẳng cho `setcontext`. Lệnh `align` cũng sẽ chép packet vào một địa chỉ BSS cố định nếu `malloc` trả đúng vùng đó. Vì vậy lời giải cần hai thứ: leak địa chỉ để tính `relay_workspace`, và khiến Scudo secondary cache trả vùng nhớ bắt đầu tại đó.
+## Challenge
+
+Bài đưa ra một relay console với các lệnh đăng ký contact, audit vùng nhớ, cấp phát storage và wake từ waypoint. Mục tiêu là khai thác service rồi đọc `/app/flag.txt`. File đề là `public.zip`; bên trong gồm:
+
+- `challenge` — ELF Linux x86-64 PIE.
+- `run.sh` — chạy binary local.
+- `lib/libscudo.so`, `lib/libc.so.6`, `lib/libm.so.6` và `lib/ld-linux-x86-64.so.2` — Scudo và runtime đi kèm.
+
+Service remote: `136.71.32.116:6026`. Trong repo này có `solve.py` và writeup; binary cùng runtime vẫn nằm trong gói đề gốc.
+
+Điểm mấu chốt là `wake` gọi `setcontext` trên context pointer trong BSS. Lời giải leak PIE/libc, điều hướng Scudo secondary cache để `align` chép packet vào workspace, rồi khôi phục thanh ghi để chạy `execve`.
 
 Mình dùng `audit` để đọc lùi từ một contact và tìm các channel có marker đã tạo trước đó. Hai con trỏ nằm ngay trước marker cho biết PIE base và libc base. Sau đó, một lần ghi lệch biên qua `calibrate` thay đổi `CommitBase` và `CommitSize` trong Scudo chunk header. Khi block được thả rồi cấp phát lại qua `align`, packet `ucontext` được chép vào `relay_workspace`; `wake` khôi phục thanh ghi và chuyển tới `execve` với filename `/bin/sh`.
 
-[Quick start](#quick-start) · [ELF analysis](#elf-analysis) · [Heap leak](#heap-leak) · [Scudo cache steering](#scudo-cache-steering) · [setcontext payload](#setcontext-payload) · [Exploit script](#exploit-script) · [Flag](#flag)
+[Challenge](#challenge) · [Quick start](#quick-start) · [ELF analysis](#elf-analysis) · [Heap leak](#heap-leak) · [Scudo cache steering](#scudo-cache-steering) · [setcontext payload](#setcontext-payload) · [Exploit script](#exploit-script) · [Flag](#flag)
 
 ## Quick start
 
@@ -21,13 +31,13 @@ python3 solve.py
 python3 solve.py ctf.example 6026
 ```
 
-Để mở console local với runtime đi kèm:
+Để chạy local, trước hết giải nén `public.zip` vào cùng thư mục với `solve.py`. Sau đó mở console bằng:
 
 ```bash
 ./run.sh
 ```
 
-`solve.py` hiện kết nối qua TCP. Bản challenge gốc cung cấp run.sh cùng loader, libc và Scudo để chạy local.
+`solve.py` kết nối tới service qua TCP. Gói đề gốc cung cấp `./run.sh`, binary và runtime để chạy local.
 
 ## ELF analysis
 
