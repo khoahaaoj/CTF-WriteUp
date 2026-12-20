@@ -1,6 +1,6 @@
 # BackdoorCTF 2026
 
-Writeup các bài đã giải, được sắp theo mảng:
+
 
 ## Pwn
 
